@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>x11vnc Ubuntu Installation Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #252539);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+
+    h1, h2 {
+      color: #00bcd4;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 32px;
+      border-bottom: 2px solid #00bcd4;
+      padding-bottom: 10px;
+    }
+
+    p {
+      line-height: 1.8;
+    }
+
+    pre {
+      background: #111827;
+      color: #d1d5db;
+      padding: 15px;
+      border-left: 5px solid #00bcd4;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-bottom: 25px;
+    }
+
+    img {
+      max-width: 100%;
+      margin-top: 20px;
+      border: 2px solid #444;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #000;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>x11vnc Installation Guide on Ubuntu</h1>
+
+    <p>This premium guide helps you install and configure <strong>x11vnc</strong> on a Linux Ubuntu system for remote desktop access.</p>
+
+    <h2>Step 1: Update Packages</h2>
+    <pre>sudo apt-get update</pre>
+
+    <h2>Step 2: Install LightDM</h2>
+    <p>Switch to LightDM display manager (from GDM3):</p>
+    <pre>sudo apt-get install lightdm</pre>
+    <p>Then reboot the system:</p>
+    <pre>sudo reboot</pre>
+
+    <h2>Step 3: Install x11vnc</h2>
+    <pre>sudo apt-get install x11vnc</pre>
+
+    <h2>Step 4: Test x11vnc (Optional)</h2>
+    <p>Run x11vnc manually (insecure but okay for LAN testing):</p>
+    <pre>x11vnc</pre>
+
+    <h2>Step 5: Create Systemd Service</h2>
+    <p>Create the service file:</p>
+    <pre>sudo nano /lib/systemd/system/x11vnc.service</pre>
+
+    <p>Paste this into the file:</p>
+    <pre>[Unit]
+Description=x11vnc service
+After=display-manager.service network.target syslog.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/x11vnc -forever -display :0 -auth guess -passwd 4354
+ExecStop=/usr/bin/killall x11vnc
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre>
+
+    <p>To save in nano:</p>
+    <ul>
+      <li>Press <strong>CTRL + O</strong> then Enter</li>
+      <li>Press <strong>CTRL + X</strong> to exit</li>
+    </ul>
+
+    <h2>Step 6: Enable and Start the Service</h2>
+    <pre>sudo systemctl daemon-reload
+sudo systemctl enable x11vnc.service
+sudo systemctl start x11vnc.service
+sudo systemctl status x11vnc.service</pre>
+
+    <p><strong>Now go to screen lock settings to disable “Automatic Screen Lock” to enable remote access while monitor in blank mode.</strong></p>
+
+    <img src="lock.png" alt="Disable Automatic Screen Lock Settings" />
+
+  </div>
+
+</body>
+</html>
